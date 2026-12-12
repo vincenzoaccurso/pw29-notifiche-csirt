@@ -42,6 +42,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
+        <!-- Console web di H2 (in Spring Boot 4 e' un modulo separato) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-h2console</artifactId>
+        </dependency>
         <!-- Database in memoria per lo sviluppo -->
         <dependency>
             <groupId>com.h2database</groupId>
