@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Notifiche CSIRT</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 48px auto; padding: 0 16px; }
+        code { background: #f3f3f3; padding: 2px 4px; }
+    </style>
+</head>
+<body>
+<h1>Notifiche CSIRT</h1>
+<p>Se leggi i dati qui sotto, il frontend sta parlando con il backend REST.</p>
+<pre id="info">Caricamento...</pre>
+<script>
+    fetch('/api/info')
+        .then(r => r.json())
+        .then(dati => document.getElementById('info').textContent = JSON.stringify(dati, null, 2))
+        .catch(e => document.getElementById('info').textContent = 'Errore: ' + e);
+</script>
+</body>
+</html>
