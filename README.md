@@ -36,6 +36,11 @@ Poi apri:
 Da IntelliJ: apri la cartella del progetto, attendi l'import di Maven e avvia
 `NotificheCsirtApplication` con il tasto ▶ accanto al metodo `main`.
 
+## Documentazione
+
+- [Tassonomia ACN: acquisizione e discrepanze](docs/tassonomia/discrepanze.md)
+- [Registro delle ore](docs/registro-ore.md)
+
 ## Test
 
 ```bash
