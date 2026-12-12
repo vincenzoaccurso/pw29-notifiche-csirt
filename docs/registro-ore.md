@@ -1,7 +1,7 @@
 # Registro delle ore
 
 Ore reali dedicate al project work, per la sezione "Fasi di lavoro e relativi tempi" della relazione.
-Ore stimate dal piano: F1 10 h, F2 10 h, F3 25 h, F4 15 h, F5 8 h, F6 20 h (totale 88 h).
+Ore stimate dal piano: F1 10 h, F2 10 h, F3 25 h, F4 20 h, F5 8 h, F6 20 h (totale 93 h; F4 include l'assistente IA, RF11).
 
 | Data | Orario | Durata | Fase | Attività |
 | --- | --- | --- | --- | --- |
@@ -14,6 +14,6 @@ Ore stimate dal piano: F1 10 h, F2 10 h, F3 25 h, F4 15 h, F5 8 h, F6 20 h (tota
 | F1 Requisiti (con setup) | 10 h | 0 h 50 min |
 | F2 Progettazione | 10 h | 0 h |
 | F3 Sviluppo base | 25 h | 0 h |
-| F4 Sviluppo avanzato | 15 h | 0 h |
+| F4 Sviluppo avanzato | 20 h | 0 h |
 | F5 Test e scenario | 8 h | 0 h |
 | F6 Relazione | 20 h | 0 h |
