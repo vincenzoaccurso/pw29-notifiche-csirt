@@ -1,0 +1,19 @@
+# Registro delle ore
+
+Ore reali dedicate al project work, per la sezione "Fasi di lavoro e relativi tempi" della relazione.
+Ore stimate dal piano: F1 10 h, F2 10 h, F3 25 h, F4 15 h, F5 8 h, F6 20 h (totale 88 h).
+
+| Data | Orario | Durata | Fase | Attività |
+| --- | --- | --- | --- | --- |
+| 12/12/2026 | 13:12 – 14:02 | 0 h 50 min | F1 Requisiti + setup | Scelta della traccia e del contesto (Comune di Mediolano), studio della normativa NIS2 e dei template, documento dei requisiti con soglie, creazione account e repository GitHub, installazione di IntelliJ e JDK 21, prima prova di avvio, acquisizione della Tassonomia ACN v2.0 e caricamento nel database |
+
+## Totali per fase
+
+| Fase | Stimate | Reali |
+| --- | --- | --- |
+| F1 Requisiti (con setup) | 10 h | 0 h 50 min |
+| F2 Progettazione | 10 h | 0 h |
+| F3 Sviluppo base | 25 h | 0 h |
+| F4 Sviluppo avanzato | 15 h | 0 h |
+| F5 Test e scenario | 8 h | 0 h |
+| F6 Relazione | 20 h | 0 h |
