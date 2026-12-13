@@ -42,6 +42,7 @@ Da IntelliJ: apri la cartella del progetto, attendi l'import di Maven e avvia
 - [Registro delle ore](docs/registro-ore.md)
 - [Bibliografia e fonti](docs/bibliografia.md)
 - [Scaletta del project work](docs/scaletta.md)
+- [Modello dei dati (bozza)](docs/modello-dati.md)
 
 ## Test
 
