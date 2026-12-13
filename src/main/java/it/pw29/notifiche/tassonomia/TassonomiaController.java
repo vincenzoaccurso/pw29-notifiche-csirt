@@ -29,4 +29,8 @@ public class TassonomiaController {
     public List<TassonomiaService.ValoreDto> valori(@RequestParam(required = false) String versione) {
         return servizio.valori(versione != null ? versione : servizio.versioneAttiva().getCodice());
     }
+    @GetMapping("/cerca")
+    public List<TassonomiaService.ValoreDto> cerca(@RequestParam String testo) {
+        return servizio.cerca(testo);
+    }
 }

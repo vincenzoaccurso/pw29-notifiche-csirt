@@ -32,7 +32,9 @@ public class TassonomiaService {
     public List<ValoreDto> valori(String versione) {
         return valori.findByVersioneCodiceOrderById(versione).stream().map(ValoreDto::da).toList();
     }
-
+    public List<ValoreDto> cerca(String testo) {
+        return valori.findByNomeContainingIgnoreCase(testo).stream().map(ValoreDto::da).toList();
+    }
     /** Vista semplificata di un valore, pronta per il JSON dell'API. */
     public record ValoreDto(String codice, String nome, String macrocategoria, String predicato,
                             String sottoPredicato, String sezione, String descrizione) {

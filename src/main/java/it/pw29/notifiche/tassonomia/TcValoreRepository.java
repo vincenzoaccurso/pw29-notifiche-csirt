@@ -12,4 +12,5 @@ public interface TcValoreRepository extends JpaRepository<TcValore, Long> {
     List<TcValore> findByVersioneCodiceOrderById(String versione);
 
     Optional<TcValore> findByVersioneCodiceAndCodice(String versione, String codice);
+    List<TcValore> findByNomeContainingIgnoreCase(String testo);
 }
