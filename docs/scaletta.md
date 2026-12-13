@@ -51,4 +51,12 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 - [ ] Parte seconda: obiettivi, contestualizzazione (normativa e Mediolano), aspetti progettuali, campi di applicazione, valutazione dei risultati (punti di forza e limiti)
 - [ ] Allegati: tassonomia con data di acquisizione, tabella delle discrepanze, conteggio, matrice dei campi, ER, screenshot, link al repository
 - [ ] Revisione: 6.000-10.000 parole, impaginazione sul template Pegaso, export PDF
-- [ ] Margine 13-15/2 e caricamento sulla piattaforma
+- [ ] Codice consultabile dalla commissione: link ad accesso libero (repository reso pubblico, oppure archivio zip su Google Drive/OneDrive con link aperto), da inserire nella relazione
+- [ ] Dichiarazione di autenticità compilata, firmata, in PDF
+- [ ] Margine 13-15/2 e caricamento sulla piattaforma, rispettando i requisiti Pegaso:
+  - solo PDF, massimo 20 MB per file
+  - nome del file Cognome_Nome_Matricola.pdf (senza spazi né caratteri speciali)
+  - template della Commissione senza modifiche a margini, font, interlinea o formattazione
+  - nessun frontespizio
+  - materiali extra non incorporabili (es. slide) tramite link cloud ad accesso libero
+  - al termine, controllare nell'area riservata che i file risultino caricati
