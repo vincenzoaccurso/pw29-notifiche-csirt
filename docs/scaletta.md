@@ -13,17 +13,17 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 
 ## F2 Progettazione (entro 5/1) – stima 10 h
 - [x] Ripasso SQL (SELECT, JOIN, GROUP BY, NULL, vincoli)
-- [ ] Ripasso JPA: entità, relazioni, repository
-- [ ] Modello dei dati: entità Incidente, Documento (pre-notifica, notifica, relazione finale), Versione documento, Classificazione, Riclassificazione, Evidenza, Utente, Regola di soglia
+- [x] Ripasso JPA: entità, relazioni, repository
+- [x] Modello dei dati: entità Incidente, Documento (pre-notifica, notifica, relazione finale), Versione documento, Classificazione, Riclassificazione, Evidenza, Utente, Regola di soglia
 - [ ] Diagramma ER e dizionario dei dati (coerenti con il DDL)
-- [ ] Diagramma dell'architettura (controller / service / repository, frontend)
-- [ ] Registro delle decisioni: almeno 3 alternative scartate (es. Thymeleaf vs frontend JS, H2/PostgreSQL vs NoSQL, regole nel codice vs regole a dati)
+- [x] Diagramma dell'architettura (controller / service / repository, frontend)
+- [x] Registro delle decisioni: almeno 3 alternative scartate (es. Thymeleaf vs frontend JS, H2/PostgreSQL vs NoSQL, regole nel codice vs regole a dati)
 - [ ] Matrice dei campi obbligatori per adempimento (bozza)
 
 ## F3 Sviluppo base (entro 20/1) – stima 25 h
 - [ ] Migrazioni Flyway per tutte le tabelle del modello
-- [ ] Regole di soglia salvate come dati e motore di valutazione (RF1)
-- [ ] Ciclo di vita dell'incidente e dei tre documenti, bozze e riuso dei dati (RF2)
+- [x] Regole di soglia salvate come dati e motore di valutazione (RF1)
+- [ ] (in corso: fascicolo, qualificazione e documenti pronti nel codice, da provare con vincenzo) Ciclo di vita dell'incidente e dei tre documenti, bozze e riuso dei dati (RF2)
 - [ ] Scadenze 24 h / 72 h / 1 mese dall'evidenza con avvisi (RF3)
 - [ ] Classificazione vincolata alla tassonomia (RF4)
 - [ ] Validazione differenziata e matrice generata dal codice (RF5)
@@ -39,7 +39,7 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 - [ ] Assistente IA con conferma umana e pseudonimizzazione (RF11)
 
 ## F5 Test e scenario (1-5/2) – stima 8 h
-- [ ] Test di soglia: 31 minuti attiva la notifica, 30 no
+- [x] Test di soglia: 31 minuti attiva la notifica, 30 no
 - [ ] Test di rifiuto di un documento incompleto per ciascuno dei tre adempimenti
 - [ ] Test della riclassificazione (documenti inviati immutati)
 - [ ] Scenario simulato completo sul Comune di Mediolano, con traccia di esecuzione e identificativi di versione
