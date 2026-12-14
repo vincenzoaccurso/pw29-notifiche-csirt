@@ -19,15 +19,18 @@ public class IncidenteService {
     private final ServizioCriticoRepository servizi;
     private final FattispecieRepository fattispecie;
     private final ValutazioneService valutazione;
+    private final DocumentoService bozze;
     private final Clock orologio;
 
     public IncidenteService(IncidenteRepository incidenti, EnteRepository enti, ServizioCriticoRepository servizi,
-                            FattispecieRepository fattispecie, ValutazioneService valutazione, Clock orologio) {
+                            FattispecieRepository fattispecie, ValutazioneService valutazione,
+                            DocumentoService bozze, Clock orologio) {
         this.incidenti = incidenti;
         this.enti = enti;
         this.servizi = servizi;
         this.fattispecie = fattispecie;
         this.valutazione = valutazione;
+        this.bozze = bozze;
         this.orologio = orologio;
     }
 
@@ -63,6 +66,7 @@ public class IncidenteService {
             inc.aggiungiDocumento(new Documento(inc, Documento.Tipo.PRE_NOTIFICA, Scadenze.preNotifica(dataEvidenza)));
             inc.aggiungiDocumento(new Documento(inc, Documento.Tipo.NOTIFICA, Scadenze.notifica(dataEvidenza)));
             inc.aggiungiDocumento(new Documento(inc, Documento.Tipo.RELAZIONE_FINALE, null));
+            bozze.precompila(inc);
         }
         return incidenti.save(inc);
     }

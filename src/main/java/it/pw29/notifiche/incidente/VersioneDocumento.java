@@ -29,6 +29,13 @@ public class VersioneDocumento {
     protected VersioneDocumento() {
     }
 
+    public VersioneDocumento(Documento documento, int numero, String contenutoJson, LocalDateTime creataIl) {
+        this.documento = documento;
+        this.numero = numero;
+        this.contenutoJson = contenutoJson;
+        this.creataIl = creataIl;
+    }
+
     public int getNumero() { return numero; }
     public String getContenutoJson() { return contenutoJson; }
     public LocalDateTime getCreataIl() { return creataIl; }

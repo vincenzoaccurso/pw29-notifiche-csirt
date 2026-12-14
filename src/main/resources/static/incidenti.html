@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Incidenti - Notifiche CSIRT</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #222; }
+        h1 { margin-bottom: 4px; }
+        section { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; }
+        label { display: block; margin-top: 10px; font-weight: 600; }
+        input, select, textarea { width: 100%; box-sizing: border-box; padding: 6px; font: inherit; }
+        textarea { min-height: 70px; }
+        button { margin-top: 12px; padding: 8px 14px; font: inherit; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+        tr.riga { cursor: pointer; }
+        tr.riga:hover { background: #f6f8ff; }
+        .si { color: #b00020; font-weight: 600; }
+        .no { color: #2e7d32; }
+        .scaduto { color: #b00020; font-weight: 600; }
+        .errore { color: #b00020; white-space: pre-line; }
+        .misure { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+        pre { background: #f6f6f6; padding: 8px; overflow: auto; }
+    </style>
+</head>
+<body>
+<h1>Fascicoli degli incidenti</h1>
+<p>Comune di Mediolano. <a href="/">Home</a></p>
+
+<!-- 1. Modulo per registrare un nuovo evento -->
+<section>
+    <h2>Registra un evento</h2>
+    <form id="modulo">
+        <label for="servizio">Servizio colpito</label>
+        <select id="servizio" required></select>
+
+        <label for="titolo">Titolo</label>
+        <input id="titolo" maxlength="200" required placeholder="Es. Telecamere della zona centro non raggiungibili">
+
+        <label for="descrizione">Descrizione</label>
+        <textarea id="descrizione" maxlength="4000" required></textarea>
+
+        <label for="dataEvidenza">Data e ora dell'evidenza (da qui partono 24 h e 72 h)</label>
+        <input id="dataEvidenza" type="datetime-local" required>
+
+        <h3>Misure rilevate</h3>
+        <p>I campi cambiano in base al servizio: sono i parametri controllati dalle regole di soglia.
+            Per i valori sì/no scrivere 1 (sì) o 0 (no).</p>
+        <div id="misure" class="misure"></div>
+
+        <button type="submit">Registra e valuta</button>
+        <p id="erroreModulo" class="errore"></p>
+    </form>
+</section>
+
+<!-- 2. Elenco dei fascicoli -->
+<section>
+    <h2>Elenco</h2>
+    <table>
+        <thead><tr><th>N.</th><th>Evidenza</th><th>Servizio</th><th>Titolo</th><th>Significativo</th><th>Stato</th></tr></thead>
+        <tbody id="elenco"></tbody>
+    </table>
+</section>
+
+<!-- 3. Dettaglio del fascicolo selezionato -->
+<section id="fascicolo" hidden></section>
+
+<script>
+    const $ = id => document.getElementById(id);
+    let servizi = [];
+
+    // Mostra una data ISO (2026-12-10T09:00:00) come 10/12/2026 09:00
+    function data(iso) {
+        return iso ? new Date(iso).toLocaleString('it-IT', {dateStyle: 'short', timeStyle: 'short'}) : '-';
+    }
+
+    // Tempo che manca a una scadenza, oppure "SCADUTA"
+    function mancano(iso) {
+        if (!iso) return '';
+        const minuti = Math.round((new Date(iso) - new Date()) / 60000);
+        if (minuti < 0) return '<span class="scaduto">SCADUTA</span>';
+        return `mancano ${Math.floor(minuti / 60)} h ${minuti % 60} min`;
+    }
+
+    async function chiama(url, opzioni) {
+        const r = await fetch(url, opzioni);
+        const corpo = await r.json();
+        if (!r.ok) throw new Error(corpo.errore + (corpo.dettagli ? ':\n- ' + corpo.dettagli.join('\n- ') : ''));
+        return corpo;
+    }
+
+    // Disegna i campi delle misure per il servizio scelto
+    function campiMisure() {
+        const s = servizi.find(x => x.codice === $('servizio').value);
+        $('misure').innerHTML = s.parametri.map(p =>
+            `<label>${p}<input type="number" step="0.01" min="0" data-parametro="${p}"></label>`).join('');
+    }
+
+    async function caricaServizi() {
+        servizi = await chiama('/api/servizi');
+        $('servizio').innerHTML = servizi.map(s => `<option value="${s.codice}">${s.codice} - ${s.nome}</option>`).join('');
+        campiMisure();
+    }
+
+    async function caricaElenco() {
+        const lista = await chiama('/api/incidenti');
+        $('elenco').innerHTML = lista.map(i => `
+            <tr class="riga" onclick="mostra(${i.id})">
+                <td>${i.id}</td><td>${data(i.dataEvidenza)}</td><td>${i.servizio}</td><td>${testo(i.titolo)}</td>
+                <td class="${i.significativo ? 'si' : 'no'}">${i.significativo ? 'SÌ' : 'no'}</td><td>${i.stato}</td>
+            </tr>`).join('') || '<tr><td colspan="6">Nessun incidente registrato</td></tr>';
+    }
+
+    // Evita che il testo scritto dall'utente venga interpretato come HTML
+    function testo(t) {
+        const d = document.createElement('div');
+        d.textContent = t;
+        return d.innerHTML;
+    }
+
+    async function mostra(id) {
+        const f = await chiama('/api/incidenti/' + id);
+        const qualificazioni = f.qualificazioni.map(q =>
+            `<li><b>${q.fattispecie}</b> ${testo(q.descrizione)} (regola ${q.regola})</li>`).join('') || '<li>Nessuna: sotto soglia</li>';
+        const documenti = f.documenti.map(d => `
+            <tr><td>${d.tipo.replace('_', ' ')}</td><td>${d.stato}</td>
+                <td>${d.scadenza ? data(d.scadenza) + '<br>' + mancano(d.scadenza) : 'un mese dopo l\'invio della notifica'}</td>
+                <td>${d.versioni}</td><td><button onclick="apriDocumento(${d.id})">Apri bozza</button></td></tr>`).join('');
+        $('fascicolo').hidden = false;
+        $('fascicolo').innerHTML = `
+            <h2>Fascicolo n. ${f.id}: ${testo(f.titolo)}</h2>
+            <p>${testo(f.descrizione)}</p>
+            <p>Servizio <b>${f.servizio}</b> ${testo(f.nomeServizio)}. Evidenza: <b>${data(f.dataEvidenza)}</b>.
+               Registrato: ${data(f.dataRegistrazione)}. Stato: <b>${f.stato}</b>.</p>
+            <h3>Misure</h3><ul>${f.misure.map(m => `<li>${m.parametro} = ${m.valore}</li>`).join('') || '<li>nessuna</li>'}</ul>
+            <h3>Qualificazione</h3><ul>${qualificazioni}</ul>
+            ${f.documenti.length ? `<h3>Adempimenti verso il CSIRT Italia</h3>
+                <table><tr><th>Documento</th><th>Stato</th><th>Scadenza</th><th>Versioni</th><th></th></tr>${documenti}</table>`
+                : '<p>Evento sotto soglia: resta nel registro interno, nessuna notifica.</p>'}
+            <div id="documento"></div>`;
+        $('fascicolo').scrollIntoView({behavior: 'smooth'});
+    }
+
+    async function apriDocumento(id) {
+        const d = await chiama('/api/documenti/' + id);
+        $('documento').innerHTML = `
+            <h3>Bozza: ${d.tipo.replace('_', ' ')} (versione ${d.versioni.length})</h3>
+            <p>Contenuto in formato JSON. Ogni salvataggio crea una nuova versione: le precedenti non si perdono.</p>
+            <textarea id="contenuto" style="min-height:220px">${testo(JSON.stringify(d.contenuto, null, 2))}</textarea>
+            <button onclick="salvaDocumento(${d.id})">Salva nuova versione</button>
+            <p id="erroreDocumento" class="errore"></p>`;
+    }
+
+    async function salvaDocumento(id) {
+        try {
+            const contenuto = JSON.parse($('contenuto').value);
+            await chiama('/api/documenti/' + id, {
+                method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(contenuto)});
+            const d = await chiama('/api/documenti/' + id);
+            await mostra(d.incidenteId);
+            await apriDocumento(id);
+        } catch (e) {
+            $('erroreDocumento').textContent = e instanceof SyntaxError ? 'JSON non valido: ' + e.message : e.message;
+        }
+    }
+
+    $('servizio').addEventListener('change', campiMisure);
+
+    $('modulo').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        $('erroreModulo').textContent = '';
+        const misure = {};
+        document.querySelectorAll('[data-parametro]').forEach(c => {
+            if (c.value !== '') misure[c.dataset.parametro] = Number(c.value);
+        });
+        try {
+            const f = await chiama('/api/incidenti', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    servizio: $('servizio').value, titolo: $('titolo').value, descrizione: $('descrizione').value,
+                    dataEvidenza: $('dataEvidenza').value, misure})});
+            $('modulo').reset();
+            campiMisure();
+            await caricaElenco();
+            await mostra(f.id);
+        } catch (e) {
+            $('erroreModulo').textContent = e.message;
+        }
+    });
+
+    caricaServizi().then(caricaElenco).catch(e => $('erroreModulo').textContent = 'Errore di caricamento: ' + e.message);
+</script>
+</body>
+</html>

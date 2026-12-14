@@ -45,6 +45,24 @@ public class Documento {
         this.scadenza = scadenza;
     }
 
+    /**
+     * Salva un nuovo contenuto come nuova versione. Le versioni precedenti restano com'erano:
+     * cosi' si vede sempre chi ha cambiato cosa e quando.
+     */
+    public VersioneDocumento nuovaVersione(String contenutoJson, LocalDateTime adesso) {
+        if (stato != Stato.BOZZA) {
+            throw new IllegalStateException("Il documento e' gia' stato inviato: non si puo' modificare");
+        }
+        VersioneDocumento v = new VersioneDocumento(this, versioni.size() + 1, contenutoJson, adesso);
+        versioni.add(v);
+        return v;
+    }
+
+    /** L'ultima versione salvata, oppure null se non ce ne sono. */
+    public VersioneDocumento ultimaVersione() {
+        return versioni.isEmpty() ? null : versioni.getLast();
+    }
+
     public Long getId() { return id; }
     public Incidente getIncidente() { return incidente; }
     public Tipo getTipo() { return tipo; }

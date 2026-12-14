@@ -23,12 +23,12 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 ## F3 Sviluppo base (entro 20/1) – stima 25 h
 - [ ] Migrazioni Flyway per tutte le tabelle del modello
 - [x] Regole di soglia salvate come dati e motore di valutazione (RF1)
-- [ ] (in corso: fascicolo, qualificazione e documenti pronti nel codice, da provare con vincenzo) Ciclo di vita dell'incidente e dei tre documenti, bozze e riuso dei dati (RF2)
-- [ ] Scadenze 24 h / 72 h / 1 mese dall'evidenza con avvisi (RF3)
+- [x] Ciclo di vita dell'incidente e dei tre documenti, bozze e riuso dei dati (RF2)
+- [x] Scadenze 24 h / 72 h / 1 mese dall'evidenza con avvisi (RF3)
 - [ ] Classificazione vincolata alla tassonomia (RF4)
 - [ ] Validazione differenziata e matrice generata dal codice (RF5)
 - [ ] Login e ruoli (Referente CSIRT, operatore, amministratore) e registro di audit
-- [ ] Interfaccia web per la compilazione guidata
+- [ ] Interfaccia web per la compilazione guidata (prima versione: docs/guida-studio/F3-fascicolo-incidente.md)
 
 ## F4 Sviluppo avanzato (entro 31/1) – stima 20 h
 - [ ] Invio: documento immutabile con versione e hash SHA-256 (RF6)

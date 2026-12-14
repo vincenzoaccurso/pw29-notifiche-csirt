@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,6 +18,12 @@ class IncidenteServiceTest {
 
     @Autowired
     private IncidenteService servizio;
+
+    @Autowired
+    private DocumentoService documenti;
+
+    @Autowired
+    private JsonMapper json;
 
     private final LocalDateTime evidenza = LocalDateTime.of(2026, 12, 10, 9, 0);
 
@@ -51,6 +58,23 @@ class IncidenteServiceTest {
     void dataDiEvidenzaNelFuturoVieneRifiutata() {
         assertThrows(IllegalArgumentException.class, () -> servizio.apri("S1", "x", "y",
                 LocalDateTime.now().plusDays(2), Map.of()));
+    }
+
+    @Test
+    void laBozzaEPrecompilataEOgniSalvataggioCreaUnaNuovaVersione() {
+        var inc = servizio.apri("S1", "Telecamere offline", "Centrale operativa senza immagini",
+                evidenza, Map.of("fermo_min", BigDecimal.valueOf(45)));
+        Long idPreNotifica = servizio.fascicolo(inc.getId()).documenti().getFirst().id();
+
+        var v1 = documenti.leggi(idPreNotifica);
+        assertEquals(1, v1.versioni().size());
+        assertEquals("Telecamere offline", v1.contenuto().get("titolo").asString());
+        assertEquals("IS-3", v1.contenuto().get("fattispecie").get(0).asString());
+
+        var modificato = json.readTree("{\"titolo\":\"Telecamere offline in zona centro\"}");
+        var v2 = documenti.salvaBozza(idPreNotifica, modificato);
+        assertEquals(2, v2.versioni().size());
+        assertEquals("Telecamere offline in zona centro", v2.contenuto().get("titolo").asString());
     }
 
     private static LocalDateTime scadenza(FascicoloDto f, String tipo) {

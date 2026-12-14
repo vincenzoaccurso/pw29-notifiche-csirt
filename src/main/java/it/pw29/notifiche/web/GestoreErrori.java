@@ -28,6 +28,12 @@ public class GestoreErrori {
         return Map.of("errore", e.getMessage());
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> operazioneNonConsentita(IllegalStateException e) {
+        return Map.of("errore", e.getMessage());
+    }
+
     @ExceptionHandler(NoSuchElementException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, Object> nonTrovato(NoSuchElementException e) {
