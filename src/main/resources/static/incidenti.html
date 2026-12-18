@@ -179,11 +179,72 @@
                 <table><tr><th>Documento</th><th>Stato</th><th>Scadenza</th><th>Versioni</th><th></th></tr>${documenti}</table>`
                 : '<p>Evento sotto soglia: resta nel registro interno, nessuna notifica.</p>'}
             <div id="documento"></div>
+            <div id="penale"></div>
             <h3>Registro delle operazioni</h3>
             <table><tr><th>Quando</th><th>Chi</th><th>Operazione</th><th>Dettagli</th></tr>
                 ${registro.map(v => `<tr><td>${data(v.quando)}</td><td>${testo(v.utente)}</td><td>${v.azione}</td>
                     <td style="word-break:break-all">${testo(v.dettagli || '')}</td></tr>`).join('')}</table>`;
+        await caricaPenale(f.id);
         $('fascicolo').scrollIntoView({behavior: 'smooth'});
+    }
+
+    // Sezione "Rilevanza penale" (RF9): domande, storico delle valutazioni e segnalazioni
+    async function caricaPenale(id) {
+        const q = await chiama('/api/incidenti/' + id + '/penale');
+        const ultima = q.valutazioni[q.valutazioni.length - 1];
+        $('penale').innerHTML = `
+            <h3>Rilevanza penale</h3>
+            <p><small>Supporto alla valutazione: la qualificazione giuridica del fatto spetta all'autorita' giudiziaria.</small></p>
+            ${q.valutazioni.length ? `<table><tr><th>N.</th><th>Data</th><th>Chi</th><th>Esito</th><th>Ipotesi</th><th>Motivazione</th></tr>
+                ${q.valutazioni.map(v => `<tr><td>${v.numero}</td><td>${data(v.data)}</td><td>${testo(v.utente)}</td>
+                    <td><b>${v.esito.replace('_', ' ')}</b></td><td>${testo(v.ipotesi || '-')}</td><td>${testo(v.motivazione)}</td></tr>`).join('')}
+                </table>` : '<p>Nessuna valutazione ancora.</p>'}
+            <details><summary>Nuova valutazione</summary>
+                ${q.domande.map(d => `<label style="font-weight:normal"><input type="checkbox" class="indicatore" value="${d.codice}"
+                    style="width:auto"> ${testo(d.domanda)} <small>(${testo(d.articolo)})</small></label>`).join('')}
+                <label style="font-weight:normal"><input type="checkbox" id="interessePubblico" style="width:auto" checked>
+                    Il sistema colpito e' di interesse pubblico (es. ordine e sicurezza pubblica)</label>
+                <label>Esito<select id="esitoPenale">
+                    <option value="DA_APPROFONDIRE">Da approfondire</option>
+                    <option value="DA_SEGNALARE">Da segnalare all'autorita'</option>
+                    <option value="NON_RILEVANTE">Non rilevante (es. guasto accidentale)</option></select></label>
+                <label>Motivazione<textarea id="motivazionePenale"></textarea></label>
+                <button onclick="valutaPenale(${id})">Registra valutazione</button>
+                <p id="errorePenale" class="errore"></p>
+            </details>
+            ${q.segnalazioni.map(sg => `<p>Segnalazione del ${data(sg.dataInvio)} a <b>${testo(sg.destinatario)}</b>,
+                prot. ${testo(sg.riferimento)} (registrata da ${testo(sg.utente)}, valutazione n. ${sg.valutazione})</p>`).join('')}
+            ${ultima && ultima.esito === 'DA_SEGNALARE' && eReferente() ? `
+                <details><summary>Registra la segnalazione inviata</summary>
+                    <label>Data e ora di invio<input type="datetime-local" id="dataSegnalazione"></label>
+                    <label>Destinatario<input id="destinatarioSegnalazione" placeholder="Es. Procura della Repubblica"></label>
+                    <label>Numero di protocollo<input id="protocolloSegnalazione"></label>
+                    <label>Note<textarea id="noteSegnalazione"></textarea></label>
+                    <button onclick="segnala(${id})">Registra segnalazione</button>
+                    <p id="erroreSegnalazione" class="errore"></p>
+                </details>` : ''}`;
+    }
+
+    async function valutaPenale(id) {
+        try {
+            await chiama('/api/incidenti/' + id + '/penale/valutazioni', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    indicatori: [...document.querySelectorAll('.indicatore:checked')].map(c => c.value),
+                    interessePubblico: $('interessePubblico').checked,
+                    esito: $('esitoPenale').value, motivazione: $('motivazionePenale').value})});
+            await mostra(id);
+        } catch (e) { $('errorePenale').textContent = e.message; }
+    }
+
+    async function segnala(id) {
+        try {
+            await chiama('/api/incidenti/' + id + '/penale/segnalazioni', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({dataInvio: $('dataSegnalazione').value, destinatario: $('destinatarioSegnalazione').value,
+                    riferimento: $('protocolloSegnalazione').value, note: $('noteSegnalazione').value})});
+            await mostra(id);
+        } catch (e) { $('erroreSegnalazione').textContent = e.message; }
     }
 
     // Un campo del modulo, scelto in base al tipo indicato dalla matrice dei campi

@@ -61,3 +61,8 @@ Le pene di diversi articoli sono state aggiornate dalla L. 90/2024: citare sempr
 | [CSIRT Italia](https://www.csirt.gov.it) | Destinatario delle notifiche, bollettini |
 | [Polizia Postale – Commissariato di PS online](https://www.commissariatodips.it) | Canale pubblico di segnalazione dei reati informatici |
 | [ENISA – Reference Incident Classification Taxonomy](https://www.enisa.europa.eu/publications/reference-incident-classification-taxonomy) | Una delle basi della TC-ACN |
+
+## Reati informatici (RF9)
+
+- Legge 28 giugno 2024, n. 90, "Disposizioni in materia di rafforzamento della cybersicurezza nazionale e di reati informatici" (modifica gli artt. 615-ter, 617-quater, 635-bis, 635-ter, 635-quater, 635-quinquies c.p. e introduce l'art. 635-quater.1). Sintesi consultata: [diritto.it, Legge Cybersicurezza: modifiche al Codice penale](https://www.diritto.it/legge-cybersicurezza-modifiche-codice-penale/) (consultato il 18/12/2026).
+- Codice di procedura penale, art. 331 (denuncia da parte di pubblici ufficiali e incaricati di pubblico servizio).

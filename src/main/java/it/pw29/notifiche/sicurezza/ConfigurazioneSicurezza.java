@@ -19,7 +19,8 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
  * Chi puo' fare cosa.
  * <ul>
  *   <li>OPERATORE (polizia locale, sala operativa): apre gli incidenti e compila le bozze;</li>
- *   <li>REFERENTE (Referente CSIRT del Comune): come l'operatore, in piu' INVIA i documenti e RICLASSIFICA;</li>
+ *   <li>REFERENTE (Referente CSIRT del Comune): come l'operatore, in piu' INVIA i documenti, RICLASSIFICA
+ *       e registra la SEGNALAZIONE all'autorita';</li>
  *   <li>ADMIN (amministratore di sistema): gestione tecnica (console del database), ma NON invia notifiche.</li>
  * </ul>
  * Separare chi compila da chi invia evita che una notifica parta senza il controllo del Referente.
@@ -33,6 +34,7 @@ public class ConfigurazioneSicurezza {
             .authorizeHttpRequests(a -> a
                 .requestMatchers(HttpMethod.POST, "/api/documenti/*/invio").hasRole("REFERENTE")
                 .requestMatchers(HttpMethod.POST, "/api/incidenti/*/riclassificazione").hasRole("REFERENTE")
+                .requestMatchers(HttpMethod.POST, "/api/incidenti/*/penale/segnalazioni").hasRole("REFERENTE")
                 .requestMatchers("/h2-console/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .formLogin(f -> f.defaultSuccessUrl("/incidenti.html", false))

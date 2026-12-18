@@ -28,7 +28,7 @@ public class AuditService {
                 incidenteId, documentoId, dettagli));
     }
 
-    private static String utenteCollegato() {
+    public static String utenteCollegato() {
         Authentication a = SecurityContextHolder.getContext().getAuthentication();
         return a != null && a.isAuthenticated() ? a.getName() : SISTEMA;
     }
