@@ -72,6 +72,21 @@ public class Incidente {
         this.stato = Stato.IN_NOTIFICA;
     }
 
+    public void chiudi() {
+        this.stato = Stato.CHIUSO;
+    }
+
+    /** Il documento del tipo indicato (null se l'incidente non e' significativo). */
+    public Documento documento(Documento.Tipo tipo) {
+        return documenti.stream().filter(d -> d.getTipo() == tipo).findFirst().orElse(null);
+    }
+
+    /** Le fattispecie in vigore oggi (dopo eventuali riclassificazioni). */
+    public List<String> fattispecieCorrenti() {
+        return qualificazioni.stream().filter(Qualificazione::isCorrente)
+                .map(q -> q.getFattispecie().getCodice()).toList();
+    }
+
     public Long getId() { return id; }
     public Ente getEnte() { return ente; }
     public ServizioCritico getServizio() { return servizio; }

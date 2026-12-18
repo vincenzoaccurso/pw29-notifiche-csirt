@@ -58,6 +58,37 @@ public class Documento {
         return v;
     }
 
+    /**
+     * Invio al CSIRT: l'ultima versione viene bloccata con la sua impronta e il documento
+     * non accetta piu' modifiche (RF6).
+     */
+    public VersioneDocumento invia(LocalDateTime adesso, String impronta) {
+        if (stato != Stato.BOZZA) {
+            throw new IllegalStateException("Il documento e' gia' stato inviato");
+        }
+        VersioneDocumento ultima = ultimaVersione();
+        ultima.segnaInviata(adesso, impronta);
+        this.stato = Stato.INVIATO;
+        return ultima;
+    }
+
+    /** La relazione finale riceve la scadenza quando viene inviata la notifica. */
+    void fissaScadenza(LocalDateTime scadenza) {
+        this.scadenza = scadenza;
+    }
+
+    /** La versione inviata, oppure null se il documento e' ancora in bozza. */
+    public VersioneDocumento versioneInviata() {
+        return versioni.stream().filter(v -> v.getInviataIl() != null).findFirst().orElse(null);
+    }
+
+    /** Vero se il documento e' stato inviato dopo la scadenza, o se e' scaduto ed e' ancora in bozza. */
+    public boolean inRitardo(LocalDateTime adesso) {
+        if (scadenza == null) return false;
+        VersioneDocumento inviata = versioneInviata();
+        return inviata != null ? inviata.getInviataIl().isAfter(scadenza) : adesso.isAfter(scadenza);
+    }
+
     /** L'ultima versione salvata, oppure null se non ce ne sono. */
     public VersioneDocumento ultimaVersione() {
         return versioni.isEmpty() ? null : versioni.getLast();

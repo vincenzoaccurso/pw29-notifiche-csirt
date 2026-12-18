@@ -18,9 +18,11 @@ import java.util.Map;
 public class IncidenteController {
 
     private final IncidenteService servizio;
+    private final it.pw29.notifiche.audit.AuditService audit;
 
-    public IncidenteController(IncidenteService servizio) {
+    public IncidenteController(IncidenteService servizio, it.pw29.notifiche.audit.AuditService audit) {
         this.servizio = servizio;
+        this.audit = audit;
     }
 
     /** Dati inviati dal modulo "nuovo incidente". La validazione e' fatta lato server. */
@@ -38,6 +40,22 @@ public class IncidenteController {
         var inc = servizio.apri(r.servizio(), r.titolo(), r.descrizione(), r.dataEvidenza(),
                 r.misure() == null ? Map.of() : r.misure());
         return servizio.fascicolo(inc.getId());
+    }
+
+    public record Riclassificazione(@jakarta.validation.constraints.NotEmpty(message = "Indicare almeno una fattispecie")
+                                    List<String> fattispecie,
+                                    @NotBlank(message = "Il motivo della riclassificazione e' obbligatorio") String motivo) {
+    }
+
+    @PostMapping("/{id}/riclassificazione")
+    public FascicoloDto riclassifica(@PathVariable Long id, @Valid @RequestBody Riclassificazione r) {
+        servizio.riclassifica(id, r.fattispecie(), r.motivo());
+        return servizio.fascicolo(id);
+    }
+
+    @GetMapping("/{id}/audit")
+    public List<it.pw29.notifiche.audit.VoceAudit> audit(@PathVariable Long id) {
+        return audit.perIncidente(id);
     }
 
     @GetMapping

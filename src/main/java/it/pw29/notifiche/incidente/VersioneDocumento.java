@@ -20,6 +20,7 @@ public class VersioneDocumento {
     private int numero;
 
     @Lob
+    @Column(updatable = false) // il contenuto di una versione non viene mai riscritto
     private String contenutoJson;
 
     private LocalDateTime creataIl;
@@ -36,9 +37,19 @@ public class VersioneDocumento {
         this.creataIl = creataIl;
     }
 
+    /** Blocca la versione al momento dell'invio, salvandone l'impronta SHA-256. */
+    void segnaInviata(LocalDateTime adesso, String impronta) {
+        if (inviataIl != null) {
+            throw new IllegalStateException("Versione gia' inviata");
+        }
+        this.inviataIl = adesso;
+        this.hashSha256 = impronta;
+    }
+
     public int getNumero() { return numero; }
     public String getContenutoJson() { return contenutoJson; }
     public LocalDateTime getCreataIl() { return creataIl; }
     public LocalDateTime getInviataIl() { return inviataIl; }
     public String getHashSha256() { return hashSha256; }
+    public Documento getDocumento() { return documento; }
 }

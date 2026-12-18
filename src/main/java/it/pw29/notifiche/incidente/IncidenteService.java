@@ -1,5 +1,6 @@
 package it.pw29.notifiche.incidente;
 
+import it.pw29.notifiche.audit.AuditService;
 import it.pw29.notifiche.soglie.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,17 +21,19 @@ public class IncidenteService {
     private final FattispecieRepository fattispecie;
     private final ValutazioneService valutazione;
     private final DocumentoService bozze;
+    private final AuditService audit;
     private final Clock orologio;
 
     public IncidenteService(IncidenteRepository incidenti, EnteRepository enti, ServizioCriticoRepository servizi,
                             FattispecieRepository fattispecie, ValutazioneService valutazione,
-                            DocumentoService bozze, Clock orologio) {
+                            DocumentoService bozze, AuditService audit, Clock orologio) {
         this.incidenti = incidenti;
         this.enti = enti;
         this.servizi = servizi;
         this.fattispecie = fattispecie;
         this.valutazione = valutazione;
         this.bozze = bozze;
+        this.audit = audit;
         this.orologio = orologio;
     }
 
@@ -68,17 +71,57 @@ public class IncidenteService {
             inc.aggiungiDocumento(new Documento(inc, Documento.Tipo.RELAZIONE_FINALE, null));
             bozze.precompila(inc);
         }
-        return incidenti.save(inc);
+        Incidente salvato = incidenti.save(inc);
+        audit.registra("APERTURA", salvato.getId(), null, "Servizio " + codiceServizio + ", misure " + misure
+                + (esito.significativo() ? ", significativo: " + salvato.fattispecieCorrenti() : ", sotto soglia"));
+        return salvato;
+    }
+
+    /**
+     * Riclassificazione (RF7): dopo la notifica l'incidente puo' cambiare fattispecie.
+     * Le qualificazioni precedenti restano nello storico; i documenti gia' inviati NON cambiano;
+     * la relazione finale, se ancora in bozza, riceve le nuove fattispecie.
+     */
+    public Incidente riclassifica(Long id, List<String> nuoveFattispecie, String motivo) {
+        Incidente inc = incidenti.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Incidente non trovato: " + id));
+        Documento notifica = inc.documento(Documento.Tipo.NOTIFICA);
+        if (notifica == null || notifica.getStato() != Documento.Stato.INVIATO) {
+            throw new IllegalStateException("La riclassificazione e' prevista dopo l'invio della notifica");
+        }
+        if (inc.getStato() == Incidente.Stato.CHIUSO) {
+            throw new IllegalStateException("L'incidente e' chiuso: la relazione finale e' gia' stata inviata");
+        }
+        if (nuoveFattispecie == null || nuoveFattispecie.isEmpty()) {
+            throw new IllegalArgumentException("Indicare almeno una fattispecie");
+        }
+        LocalDateTime adesso = LocalDateTime.now(orologio);
+        List<String> prima = inc.fattispecieCorrenti();
+        inc.getQualificazioni().forEach(Qualificazione::superata);
+        int numero = inc.getQualificazioni().size() + 1;
+        for (String codice : new LinkedHashSet<>(nuoveFattispecie)) {
+            Fattispecie f = fattispecie.findById(codice)
+                    .orElseThrow(() -> new IllegalArgumentException("Fattispecie sconosciuta: " + codice));
+            if (f.isSoloEssenziali() && inc.getEnte().getTipoSoggetto() != Ente.TipoSoggetto.ESSENZIALE) {
+                throw new IllegalArgumentException(codice + " vale solo per i soggetti essenziali");
+            }
+            inc.aggiungiQualificazione(new Qualificazione(inc, numero++, f, null, adesso, "Riclassificazione: " + motivo));
+        }
+        bozze.aggiornaFattispecie(inc);
+        audit.registra("RICLASSIFICAZIONE", id, null, prima + " -> " + inc.fattispecieCorrenti() + ". Motivo: " + motivo);
+        return inc;
     }
 
     @Transactional(readOnly = true)
     public FascicoloDto fascicolo(Long id) {
-        return incidenti.findById(id).map(FascicoloDto::da)
+        LocalDateTime adesso = LocalDateTime.now(orologio);
+        return incidenti.findById(id).map(i -> FascicoloDto.da(i, adesso))
                 .orElseThrow(() -> new NoSuchElementException("Incidente non trovato: " + id));
     }
 
     @Transactional(readOnly = true)
     public List<FascicoloDto> elenco() {
-        return incidenti.findAllByOrderByDataEvidenzaDesc().stream().map(FascicoloDto::da).toList();
+        LocalDateTime adesso = LocalDateTime.now(orologio);
+        return incidenti.findAllByOrderByDataEvidenzaDesc().stream().map(i -> FascicoloDto.da(i, adesso)).toList();
     }
 }

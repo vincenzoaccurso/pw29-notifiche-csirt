@@ -18,10 +18,11 @@ public record FascicoloDto(Long id, String titolo, String descrizione, String se
                                     LocalDateTime data, String motivo, boolean corrente) {
     }
 
-    public record DocumentoDto(Long id, String tipo, String stato, LocalDateTime scadenza, int versioni) {
+    public record DocumentoDto(Long id, String tipo, String stato, LocalDateTime scadenza, int versioni,
+                               LocalDateTime inviatoIl, boolean inRitardo) {
     }
 
-    static FascicoloDto da(Incidente i) {
+    static FascicoloDto da(Incidente i, LocalDateTime adesso) {
         return new FascicoloDto(i.getId(), i.getTitolo(), i.getDescrizione(),
                 i.getServizio().getCodice(), i.getServizio().getNome(),
                 i.getDataEvidenza(), i.getDataRegistrazione(), i.isSignificativo(), i.getStato().name(),
@@ -30,6 +31,8 @@ public record FascicoloDto(Long id, String titolo, String descrizione, String se
                         q.getFattispecie().getCodice(), q.getFattispecie().getDescrizione(), q.getRegolaCodice(),
                         q.getData(), q.getMotivo(), q.isCorrente())).toList(),
                 i.getDocumenti().stream().map(d -> new DocumentoDto(d.getId(), d.getTipo().name(),
-                        d.getStato().name(), d.getScadenza(), d.getVersioni().size())).toList());
+                        d.getStato().name(), d.getScadenza(), d.getVersioni().size(),
+                        d.versioneInviata() == null ? null : d.versioneInviata().getInviataIl(),
+                        d.inRitardo(adesso))).toList());
     }
 }

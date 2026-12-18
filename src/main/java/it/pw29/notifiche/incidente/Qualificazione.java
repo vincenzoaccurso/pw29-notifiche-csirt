@@ -43,6 +43,11 @@ public class Qualificazione {
         this.corrente = true;
     }
 
+    /** Una riclassificazione la sostituisce: resta nello storico ma non e' piu' quella corrente. */
+    void superata() {
+        this.corrente = false;
+    }
+
     public int getNumero() { return numero; }
     public Fattispecie getFattispecie() { return fattispecie; }
     public String getRegolaCodice() { return regolaCodice; }
