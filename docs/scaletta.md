@@ -36,7 +36,7 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 - [x] Export PDF e JSON dei tre documenti (RF8)
 - [x] Valutazione della rilevanza penale e traccia della segnalazione (RF9)
 - [x] Registro delle evidenze con catena di custodia (RF10)
-- [ ] Assistente IA con conferma umana e pseudonimizzazione (RF11)
+- [x] Assistente IA con conferma umana e pseudonimizzazione (RF11): motore locale attivo, motore Claude predisposto (si accende con ANTHROPIC_API_KEY)
 
 ## F5 Test e scenario (1-5/2) – stima 8 h
 - [x] Test di soglia: 31 minuti attiva la notifica, 30 no
