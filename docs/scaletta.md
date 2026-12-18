@@ -18,24 +18,24 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 - [ ] Diagramma ER e dizionario dei dati (coerenti con il DDL)
 - [x] Diagramma dell'architettura (controller / service / repository, frontend)
 - [x] Registro delle decisioni: almeno 3 alternative scartate (es. Thymeleaf vs frontend JS, H2/PostgreSQL vs NoSQL, regole nel codice vs regole a dati)
-- [ ] Matrice dei campi obbligatori per adempimento (bozza)
+- [x] Matrice dei campi obbligatori per adempimento (bozza)
 
 ## F3 Sviluppo base (entro 20/1) – stima 25 h
 - [ ] Migrazioni Flyway per tutte le tabelle del modello
 - [x] Regole di soglia salvate come dati e motore di valutazione (RF1)
 - [x] Ciclo di vita dell'incidente e dei tre documenti, bozze e riuso dei dati (RF2)
 - [x] Scadenze 24 h / 72 h / 1 mese dall'evidenza con avvisi (RF3)
-- [ ] Classificazione vincolata alla tassonomia (RF4)
-- [ ] Validazione differenziata e matrice generata dal codice (RF5)
-- [ ] Login e ruoli (Referente CSIRT, operatore, amministratore) e registro di audit
-- [ ] Interfaccia web per la compilazione guidata (prima versione: docs/guida-studio/F3-fascicolo-incidente.md)
+- [x] Classificazione vincolata alla tassonomia (RF4)
+- [x] Validazione differenziata e matrice generata dal codice (RF5)
+- [x] Login e ruoli (Referente CSIRT, operatore, amministratore) e registro di audit
+- [x] Interfaccia web per la compilazione guidata (modulo generato dalla matrice dei campi)
 
 ## F4 Sviluppo avanzato (entro 31/1) – stima 20 h
-- [ ] Invio: documento immutabile con versione e hash SHA-256 (RF6)
-- [ ] Riclassificazione dopo la notifica delle 72 ore (RF7)
-- [ ] Export PDF e JSON dei tre documenti (RF8)
-- [ ] Valutazione della rilevanza penale e traccia della segnalazione (RF9)
-- [ ] Registro delle evidenze con catena di custodia (RF10)
+- [x] Invio: documento immutabile con versione e hash SHA-256 (RF6)
+- [x] Riclassificazione dopo la notifica delle 72 ore (RF7)
+- [x] Export PDF e JSON dei tre documenti (RF8)
+- [x] Valutazione della rilevanza penale e traccia della segnalazione (RF9)
+- [x] Registro delle evidenze con catena di custodia (RF10)
 - [ ] Assistente IA con conferma umana e pseudonimizzazione (RF11)
 
 ## F5 Test e scenario (1-5/2) – stima 8 h
