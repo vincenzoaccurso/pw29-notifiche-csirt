@@ -21,7 +21,7 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 - [x] Matrice dei campi obbligatori per adempimento (bozza)
 
 ## F3 Sviluppo base (entro 20/1) – stima 25 h
-- [ ] Migrazioni Flyway per tutte le tabelle del modello
+- [x] Migrazioni Flyway per tutte le tabelle del modello
 - [x] Regole di soglia salvate come dati e motore di valutazione (RF1)
 - [x] Ciclo di vita dell'incidente e dei tre documenti, bozze e riuso dei dati (RF2)
 - [x] Scadenze 24 h / 72 h / 1 mese dall'evidenza con avvisi (RF3)
@@ -40,8 +40,8 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 
 ## F5 Test e scenario (1-5/2) – stima 8 h
 - [x] Test di soglia: 31 minuti attiva la notifica, 30 no
-- [ ] Test di rifiuto di un documento incompleto per ciascuno dei tre adempimenti
-- [ ] Test della riclassificazione (documenti inviati immutati)
+- [x] Test di rifiuto di un documento incompleto per ciascuno dei tre adempimenti
+- [x] Test della riclassificazione (documenti inviati immutati)
 - [ ] Scenario simulato completo sul Comune di Mediolano, con traccia di esecuzione e identificativi di versione
 - [ ] Istruzioni di avvio e build riproducibile verificate da zero
 
