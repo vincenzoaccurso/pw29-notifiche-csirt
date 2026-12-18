@@ -180,11 +180,13 @@
                 : '<p>Evento sotto soglia: resta nel registro interno, nessuna notifica.</p>'}
             <div id="documento"></div>
             <div id="penale"></div>
+            <div id="evidenze"></div>
             <h3>Registro delle operazioni</h3>
             <table><tr><th>Quando</th><th>Chi</th><th>Operazione</th><th>Dettagli</th></tr>
                 ${registro.map(v => `<tr><td>${data(v.quando)}</td><td>${testo(v.utente)}</td><td>${v.azione}</td>
                     <td style="word-break:break-all">${testo(v.dettagli || '')}</td></tr>`).join('')}</table>`;
         await caricaPenale(f.id);
+        await caricaEvidenze(f.id);
         $('fascicolo').scrollIntoView({behavior: 'smooth'});
     }
 
@@ -245,6 +247,66 @@
                     riferimento: $('protocolloSegnalazione').value, note: $('noteSegnalazione').value})});
             await mostra(id);
         } catch (e) { $('erroreSegnalazione').textContent = e.message; }
+    }
+
+    // Sezione "Evidenze" (RF10): file acquisiti con impronta e catena di custodia
+    async function caricaEvidenze(id) {
+        const lista = await chiama('/api/incidenti/' + id + '/evidenze');
+        $('evidenze').innerHTML = `
+            <h3>Evidenze e catena di custodia</h3>
+            ${lista.map(e => `
+                <div style="border-left:3px solid #ccc;padding-left:10px;margin:10px 0">
+                    <b>${e.codice}</b> ${testo(e.descrizione)} - <a href="/api/evidenze/${e.id}/file">${testo(e.nomeFile)}</a>
+                    (${e.dimensione} byte)<br>
+                    Fonte: ${testo(e.fonte)}. Acquisita il ${data(e.acquisitaIl)} da ${testo(e.acquisitaDa)}.
+                    Custode attuale: <b>${testo(e.custodeAttuale)}</b><br>
+                    SHA-256: <code style="word-break:break-all">${e.sha256}</code>
+                    <button onclick="verificaEvidenza(${e.id})">Verifica</button> <span id="verificaE${e.id}"></span>
+                    ${e.passaggi.length ? `<table><tr><th>N.</th><th>Data</th><th>Da</th><th>A</th><th>Motivo</th><th>Impronta</th></tr>
+                        ${e.passaggi.map(p => `<tr><td>${p.numero}</td><td>${data(p.data)}</td><td>${testo(p.daChi)}</td>
+                            <td>${testo(p.aChi)}</td><td>${testo(p.motivo)}</td>
+                            <td>${p.improntaIntegra ? '<span class="no">integra</span>' : '<span class="scaduto">NON integra</span>'}</td></tr>`).join('')}
+                        </table>` : ''}
+                    <details><summary>Consegna ad altri</summary>
+                        <label>A chi<input id="aChi${e.id}" placeholder="Es. Polizia Postale"></label>
+                        <label>Motivo<input id="motivo${e.id}"></label>
+                        <button onclick="passaggio(${e.id}, ${id})">Registra passaggio</button>
+                        <p id="erroreE${e.id}" class="errore"></p>
+                    </details>
+                </div>`).join('') || '<p>Nessuna evidenza acquisita.</p>'}
+            <details><summary>Acquisisci un'evidenza</summary>
+                <label>File (max 20 MB)<input type="file" id="fileEvidenza"></label>
+                <label>Descrizione<input id="descrizioneEvidenza" placeholder="Es. estratto del log del firewall"></label>
+                <label>Fonte<input id="fonteEvidenza" placeholder="Es. firewall del centro dati comunale"></label>
+                <button onclick="acquisisci(${id})">Acquisisci</button>
+                <p id="erroreEvidenza" class="errore"></p>
+            </details>`;
+    }
+
+    async function acquisisci(id) {
+        try {
+            const dati = new FormData();
+            dati.append('file', $('fileEvidenza').files[0] || new Blob());
+            dati.append('descrizione', $('descrizioneEvidenza').value);
+            dati.append('fonte', $('fonteEvidenza').value);
+            await chiama('/api/incidenti/' + id + '/evidenze', {method: 'POST', body: dati});
+            await mostra(id);
+        } catch (e) { $('erroreEvidenza').textContent = e.message; }
+    }
+
+    async function passaggio(evidenza, incidente) {
+        try {
+            await chiama('/api/evidenze/' + evidenza + '/passaggi', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({aChi: $('aChi' + evidenza).value, motivo: $('motivo' + evidenza).value})});
+            await mostra(incidente);
+        } catch (e) { $('erroreE' + evidenza).textContent = e.message; }
+    }
+
+    async function verificaEvidenza(id) {
+        const v = await chiama('/api/evidenze/' + id + '/verifica');
+        $('verificaE' + id).innerHTML = v.integra ? '<span class="no">integra</span>'
+                                                 : '<span class="scaduto">NON integra: il file e\' cambiato!</span>';
     }
 
     // Un campo del modulo, scelto in base al tipo indicato dalla matrice dei campi
