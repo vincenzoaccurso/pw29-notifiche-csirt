@@ -1,7 +1,8 @@
 # Modello dei dati (bozza F2)
 
-Bozza del 13/12/2026. Il diagramma ER definitivo e il dizionario dei dati verranno allineati al DDL
-delle migrazioni Flyway (la traccia chiede che coincidano).
+Bozza di progettazione del 13/12/2026, conservata per documentare come e' nato il modello.
+Il diagramma ER e il dizionario dei dati DEFINITIVI, generati dal database e quindi identici al DDL,
+sono in [dizionario-dati.md](dizionario-dati.md).
 
 ## Diagramma ER
 

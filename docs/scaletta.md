@@ -15,7 +15,7 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 - [x] Ripasso SQL (SELECT, JOIN, GROUP BY, NULL, vincoli)
 - [x] Ripasso JPA: entità, relazioni, repository
 - [x] Modello dei dati: entità Incidente, Documento (pre-notifica, notifica, relazione finale), Versione documento, Classificazione, Riclassificazione, Evidenza, Utente, Regola di soglia
-- [ ] Diagramma ER e dizionario dei dati (coerenti con il DDL)
+- [x] Diagramma ER e dizionario dei dati (coerenti con il DDL)
 - [x] Diagramma dell'architettura (controller / service / repository, frontend)
 - [x] Registro delle decisioni: almeno 3 alternative scartate (es. Thymeleaf vs frontend JS, H2/PostgreSQL vs NoSQL, regole nel codice vs regole a dati)
 - [x] Matrice dei campi obbligatori per adempimento (bozza)
