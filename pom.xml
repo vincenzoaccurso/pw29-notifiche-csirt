@@ -85,6 +85,12 @@
             <artifactId>openpdf</artifactId>
             <version>3.0.0</version>
         </dependency>
+        <!-- RF11: libreria ufficiale per l'API di Claude (usata solo se e' configurata una chiave) -->
+        <dependency>
+            <groupId>com.anthropic</groupId>
+            <artifactId>anthropic-java</artifactId>
+            <version>3.19.0</version>
+        </dependency>
     </dependencies>
 
     <build>

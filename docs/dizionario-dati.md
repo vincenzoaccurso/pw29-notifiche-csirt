@@ -141,6 +141,23 @@ erDiagram
         varchar nome
         varchar descrizione
     }
+    DOCUMENTO ||--o{ SUGGERIMENTO_IA : "documento_id"
+    INCIDENTE ||--o{ SUGGERIMENTO_IA : "incidente_id"
+    SUGGERIMENTO_IA {
+        bigint id PK
+        bigint incidente_id FK
+        bigint documento_id FK
+        timestamp creato_il
+        varchar richiesto_da
+        varchar motore
+        character_large_object testo_analizzato
+        integer dati_mascherati
+        character_large_object proposte_json
+        varchar stato
+        varchar deciso_da
+        timestamp deciso_il
+        varchar codici_accettati
+    }
     TC_VERSIONE ||--o{ TC_MACROCATEGORIA : "versione_id"
     TC_MACROCATEGORIA {
         bigint id PK
@@ -398,6 +415,26 @@ Servizi critici dell'ente (S1, S2, S3)
 | codice | varchar(10) | si' |  |
 | nome | varchar(200) | si' |  |
 | descrizione | varchar(1000) | si' |  |
+
+### suggerimento_ia
+
+
+
+| Colonna | Tipo | Obbligatoria | Chiave |
+| --- | --- | --- | --- |
+| id | bigint | si' | PK |
+| incidente_id | bigint | si' | FK -> incidente |
+| documento_id | bigint | si' | FK -> documento |
+| creato_il | timestamp | si' |  |
+| richiesto_da | varchar(50) | si' |  |
+| motore | varchar(20) | si' |  |
+| testo_analizzato | character large object(2147483647) | si' |  |
+| dati_mascherati | integer | si' |  |
+| proposte_json | character large object(2147483647) | si' |  |
+| stato | varchar(10) | si' |  |
+| deciso_da | varchar(50) | no |  |
+| deciso_il | timestamp | no |  |
+| codici_accettati | varchar(1000) | no |  |
 
 ### tc_macrocategoria
 

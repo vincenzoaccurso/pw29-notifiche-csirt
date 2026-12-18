@@ -46,6 +46,16 @@ Valgono solo in sviluppo; in produzione si cambiano con le variabili `PW_OPERATO
 Da IntelliJ: apri la cartella del progetto, attendi l'import di Maven e avvia
 `NotificheCsirtApplication` con il tasto ▶ accanto al metodo `main`.
 
+### Assistente di classificazione (RF11)
+
+Nel fascicolo, il pulsante "Suggerisci classificazione" propone codici della tassonomia ACN, ognuno con il motivo.
+Il documento cambia solo quando una persona sceglie i codici e li applica. Prima dell'analisi il testo viene
+pseudonimizzato (e-mail, telefoni, codici fiscali, targhe, IBAN; gli indirizzi IP restano perche' sono indicatori).
+
+- Motore `LOCALE`: parole chiave, sempre attivo, nessun dato esce dal server.
+- Motore `CLAUDE`: spento di default. Si accende avviando l'applicazione con la variabile d'ambiente
+  `ANTHROPIC_API_KEY` (chiave creata su console.anthropic.com). Modello in `app.ia.claude.modello`.
+
 ## Documentazione
 
 - [Tassonomia ACN: acquisizione e discrepanze](docs/tassonomia/discrepanze.md)

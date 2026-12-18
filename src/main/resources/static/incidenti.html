@@ -179,15 +179,75 @@
                 <table><tr><th>Documento</th><th>Stato</th><th>Scadenza</th><th>Versioni</th><th></th></tr>${documenti}</table>`
                 : '<p>Evento sotto soglia: resta nel registro interno, nessuna notifica.</p>'}
             <div id="documento"></div>
+            <div id="assistente"></div>
             <div id="penale"></div>
             <div id="evidenze"></div>
             <h3>Registro delle operazioni</h3>
             <table><tr><th>Quando</th><th>Chi</th><th>Operazione</th><th>Dettagli</th></tr>
                 ${registro.map(v => `<tr><td>${data(v.quando)}</td><td>${testo(v.utente)}</td><td>${v.azione}</td>
                     <td style="word-break:break-all">${testo(v.dettagli || '')}</td></tr>`).join('')}</table>`;
+        if (f.documenti.length) await caricaAssistente(f.id);
         await caricaPenale(f.id);
         await caricaEvidenze(f.id);
         $('fascicolo').scrollIntoView({behavior: 'smooth'});
+    }
+
+    // Sezione "Assistente di classificazione" (RF11): l'assistente propone, la persona decide
+    async function caricaAssistente(id) {
+        const [motori, elenco] = await Promise.all([
+            chiama('/api/ia/motori'), chiama('/api/incidenti/' + id + '/suggerimenti')]);
+        const riga = s => `
+            <details ${s.stato === 'PROPOSTO' ? 'open' : ''}><summary>Suggerimento n. ${s.id} del ${data(s.creatoIl)}
+                (motore ${s.motore}, ${s.tipoDocumento.replace('_', ' ')}) - <b>${s.stato}</b>
+                ${s.decisoDa ? 'da ' + testo(s.decisoDa) : ''}</summary>
+                <p><small>Dati personali mascherati prima dell'analisi: ${s.datiMascherati}.</small></p>
+                <details><summary>Testo analizzato</summary><pre style="white-space:pre-wrap">${testo(s.testoAnalizzato)}</pre></details>
+                <table><tr><th></th><th>Codice</th><th>Significato</th><th>Perche'</th></tr>
+                ${s.proposte.map(p => `<tr>
+                    <td>${s.stato === 'PROPOSTO'
+                        ? (p.codice.startsWith('IS-') ? '<small>da verificare con le soglie</small>'
+                            : `<input type="checkbox" class="scelta${s.id}" value="${p.codice}" style="width:auto">`)
+                        : (s.codiciAccettati.includes(p.codice) ? 'applicato' : '')}</td>
+                    <td><b>${p.codice}</b></td><td>${testo(p.nome)}</td><td>${testo(p.motivo)}</td></tr>`).join('')
+                  || '<tr><td colspan="4">Nessun codice proposto: il testo non basta.</td></tr>'}</table>
+                ${s.stato === 'PROPOSTO' ? `
+                    <button onclick="decidi(${s.id}, ${id}, true)">Applica i codici selezionati</button>
+                    <button onclick="decidi(${s.id}, ${id}, false)">Rifiuta il suggerimento</button>
+                    <p id="erroreSuggerimento${s.id}" class="errore"></p>` : ''}
+            </details>`;
+        $('assistente').innerHTML = `
+            <h3>Assistente di classificazione</h3>
+            <p><small>L'assistente propone dei codici della tassonomia ACN con il motivo. Nulla cambia nel documento
+               finche' una persona non sceglie i codici e li applica.</small></p>
+            <label>Motore<select id="motoreIa">${motori.map(m =>
+                `<option value="${m.nome}" ${m.disponibile ? '' : 'disabled'}>${m.nome}${m.disponibile ? '' : ' (spento: manca la chiave)'}</option>`).join('')}
+            </select></label>
+            <button onclick="suggerisci(${id})">Suggerisci classificazione</button>
+            <p id="erroreAssistente" class="errore"></p>
+            ${elenco.slice().reverse().map(riga).join('')}`;
+    }
+
+    async function suggerisci(id) {
+        try {
+            await chiama('/api/incidenti/' + id + '/suggerimenti', {method: 'POST',
+                headers: {'Content-Type': 'application/json'}, body: JSON.stringify({motore: $('motoreIa').value})});
+            await mostra(id);
+            $('assistente').scrollIntoView({behavior: 'smooth'});
+        } catch (e) {
+            $('erroreAssistente').textContent = e.message;
+        }
+    }
+
+    async function decidi(suggerimento, incidente, accetta) {
+        const codici = [...document.querySelectorAll('.scelta' + suggerimento + ':checked')].map(c => c.value);
+        try {
+            const s = await chiama('/api/suggerimenti/' + suggerimento + '/decisione', {method: 'POST',
+                headers: {'Content-Type': 'application/json'}, body: JSON.stringify({accetta, codici})});
+            await mostra(incidente);
+            if (accetta) await apriDocumento(s.documentoId);
+        } catch (e) {
+            $('erroreSuggerimento' + suggerimento).textContent = e.message;
+        }
     }
 
     // Sezione "Rilevanza penale" (RF9): domande, storico delle valutazioni e segnalazioni
