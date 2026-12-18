@@ -57,6 +57,7 @@ Da IntelliJ: apri la cartella del progetto, attendi l'import di Maven e avvia
 - [Architettura](docs/architettura.md)
 - [Registro delle decisioni](docs/decisioni.md)
 - [Matrice dei campi per adempimento](docs/matrice-campi.md) (generata dal codice)
+- [Scenario simulato: traccia di esecuzione](docs/scenario/traccia-esecuzione.md) (generata dal test ScenarioMediolanoTest)
 
 ## Test
 

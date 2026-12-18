@@ -42,7 +42,7 @@ Consegna: **15/02/2027**. Stima totale circa 93 ore. [x] = fatto.
 - [x] Test di soglia: 31 minuti attiva la notifica, 30 no
 - [x] Test di rifiuto di un documento incompleto per ciascuno dei tre adempimenti
 - [x] Test della riclassificazione (documenti inviati immutati)
-- [ ] Scenario simulato completo sul Comune di Mediolano, con traccia di esecuzione e identificativi di versione
+- [x] Scenario simulato completo sul Comune di Mediolano, con traccia di esecuzione e identificativi di versione
 - [ ] Istruzioni di avvio e build riproducibile verificate da zero
 
 ## F6 Relazione e consegna (1-12/2) – stima 20 h
