@@ -118,14 +118,25 @@
         return d.innerHTML;
     }
 
+    let tassonomia = [];   // i 219 valori della Tassonomia ACN, per i suggerimenti dei campi
+    let fascicoloAperto = null;
+
     async function mostra(id) {
         const f = await chiama('/api/incidenti/' + id);
+        fascicoloAperto = f;
         const qualificazioni = f.qualificazioni.map(q =>
-            `<li><b>${q.fattispecie}</b> ${testo(q.descrizione)} (regola ${q.regola})</li>`).join('') || '<li>Nessuna: sotto soglia</li>';
+            `<li${q.corrente ? '' : ' style="text-decoration:line-through;color:#888"'}><b>${q.fattispecie}</b>
+             ${testo(q.descrizione)} - ${q.regola ? 'regola ' + q.regola : testo(q.motivo)}
+             ${q.corrente ? '' : '(superata)'}</li>`).join('') || '<li>Nessuna: sotto soglia</li>';
         const documenti = f.documenti.map(d => `
-            <tr><td>${d.tipo.replace('_', ' ')}</td><td>${d.stato}</td>
-                <td>${d.scadenza ? data(d.scadenza) + '<br>' + mancano(d.scadenza) : 'un mese dopo l\'invio della notifica'}</td>
-                <td>${d.versioni}</td><td><button onclick="apriDocumento(${d.id})">Apri bozza</button></td></tr>`).join('');
+            <tr><td>${d.tipo.replace('_', ' ')}</td>
+                <td>${d.stato === 'INVIATO' ? '<b>INVIATO</b><br>' + data(d.inviatoIl) : 'BOZZA'}</td>
+                <td>${d.scadenza ? data(d.scadenza) + '<br>' + (d.stato === 'INVIATO' ? '' : mancano(d.scadenza)) : 'un mese dopo l\'invio della notifica'}
+                    ${d.inRitardo ? '<br><span class="scaduto">IN RITARDO</span>' : ''}</td>
+                <td>${d.versioni}</td><td><button onclick="apriDocumento(${d.id})">Apri</button></td></tr>`).join('');
+        const notifica = f.documenti.find(d => d.tipo === 'NOTIFICA');
+        const puoRiclassificare = notifica && notifica.stato === 'INVIATO' && f.stato !== 'CHIUSO';
+        const registro = await chiama('/api/incidenti/' + id + '/audit');
         $('fascicolo').hidden = false;
         $('fascicolo').innerHTML = `
             <h2>Fascicolo n. ${f.id}: ${testo(f.titolo)}</h2>
@@ -134,33 +145,142 @@
                Registrato: ${data(f.dataRegistrazione)}. Stato: <b>${f.stato}</b>.</p>
             <h3>Misure</h3><ul>${f.misure.map(m => `<li>${m.parametro} = ${m.valore}</li>`).join('') || '<li>nessuna</li>'}</ul>
             <h3>Qualificazione</h3><ul>${qualificazioni}</ul>
+            ${puoRiclassificare ? `
+                <details><summary>Riclassifica l'incidente</summary>
+                    <p>I documenti gia' inviati non cambiano. La relazione finale prendera' le nuove fattispecie.</p>
+                    <label><input type="checkbox" value="IS-1" class="nuovaIs" style="width:auto"> IS-1 riservatezza</label>
+                    <label><input type="checkbox" value="IS-2" class="nuovaIs" style="width:auto"> IS-2 integrita'</label>
+                    <label><input type="checkbox" value="IS-3" class="nuovaIs" style="width:auto"> IS-3 livelli di servizio</label>
+                    <label>Motivo<input id="motivoRiclassifica"></label>
+                    <button onclick="riclassifica(${f.id})">Riclassifica</button>
+                    <p id="erroreRiclassifica" class="errore"></p>
+                </details>` : ''}
             ${f.documenti.length ? `<h3>Adempimenti verso il CSIRT Italia</h3>
                 <table><tr><th>Documento</th><th>Stato</th><th>Scadenza</th><th>Versioni</th><th></th></tr>${documenti}</table>`
                 : '<p>Evento sotto soglia: resta nel registro interno, nessuna notifica.</p>'}
-            <div id="documento"></div>`;
+            <div id="documento"></div>
+            <h3>Registro delle operazioni</h3>
+            <table><tr><th>Quando</th><th>Chi</th><th>Operazione</th><th>Dettagli</th></tr>
+                ${registro.map(v => `<tr><td>${data(v.quando)}</td><td>${testo(v.utente)}</td><td>${v.azione}</td>
+                    <td style="word-break:break-all">${testo(v.dettagli || '')}</td></tr>`).join('')}</table>`;
         $('fascicolo').scrollIntoView({behavior: 'smooth'});
     }
 
+    // Un campo del modulo, scelto in base al tipo indicato dalla matrice dei campi
+    function campoModulo(c, valore, bloccato) {
+        const dis = bloccato ? 'disabled' : '';
+        const obbl = c.obbligatorio ? ' *' : '';
+        const id = 'campo_' + c.nome;
+        let input;
+        switch (c.tipo) {
+            case 'SI_NO':
+                input = `<select id="${id}" ${dis}><option value="">-</option>
+                    <option value="true" ${valore === true ? 'selected' : ''}>Si'</option>
+                    <option value="false" ${valore === false ? 'selected' : ''}>No</option></select>`;
+                break;
+            case 'DATA_ORA':
+                input = `<input id="${id}" type="datetime-local" value="${valore ? String(valore).slice(0, 16) : ''}" ${dis}>`;
+                break;
+            case 'FATTISPECIE':
+            case 'LISTA_CODICI_TC':
+                input = `<input id="${id}" value="${testo((valore || []).join(', '))}" ${dis}
+                    placeholder="codici separati da virgola" list="${c.tipo === 'LISTA_CODICI_TC' ? 'tc_' + c.nome : ''}">`;
+                break;
+            case 'CODICE_TC':
+                input = `<input id="${id}" value="${testo(valore || '')}" list="tc_${c.nome}" ${dis}>`;
+                break;
+            default:
+                input = `<textarea id="${id}" ${dis}>${testo(valore || '')}</textarea>`;
+        }
+        // Suggerimenti: solo i codici della tassonomia del tipo giusto (es. BC:SE_ per la gravita')
+        const suggerimenti = c.tipo.includes('TC') ? `<datalist id="tc_${c.nome}">${tassonomia
+            .filter(v => v.codice.startsWith(c.prefissoTc) && v.codice.includes('_'))
+            .map(v => `<option value="${v.codice}">${testo(v.nome)}</option>`).join('')}</datalist>` : '';
+        return `<label>${testo(c.etichetta)}${obbl} <small>(${c.nome})</small>${input}</label>${suggerimenti}`;
+    }
+
+    // Legge il modulo e lo trasforma nel contenuto JSON del documento
+    function leggiModulo(d) {
+        const contenuto = {...d.contenuto};
+        for (const c of d.campi) {
+            const v = $('campo_' + c.nome).value.trim();
+            if (c.tipo === 'SI_NO') contenuto[c.nome] = v === '' ? null : v === 'true';
+            else if (c.tipo === 'FATTISPECIE' || c.tipo === 'LISTA_CODICI_TC')
+                contenuto[c.nome] = v === '' ? [] : v.split(',').map(x => x.trim()).filter(x => x);
+            else contenuto[c.nome] = v;
+        }
+        return contenuto;
+    }
+
     async function apriDocumento(id) {
+        if (!tassonomia.length) tassonomia = await chiama('/api/tassonomia/valori');
         const d = await chiama('/api/documenti/' + id);
+        const inviato = d.stato === 'INVIATO';
+        const ultima = d.versioni[d.versioni.length - 1];
         $('documento').innerHTML = `
-            <h3>Bozza: ${d.tipo.replace('_', ' ')} (versione ${d.versioni.length})</h3>
-            <p>Contenuto in formato JSON. Ogni salvataggio crea una nuova versione: le precedenti non si perdono.</p>
-            <textarea id="contenuto" style="min-height:220px">${testo(JSON.stringify(d.contenuto, null, 2))}</textarea>
-            <button onclick="salvaDocumento(${d.id})">Salva nuova versione</button>
-            <p id="erroreDocumento" class="errore"></p>`;
+            <section>
+            <h3>${d.tipo.replace('_', ' ')} - versione ${ultima.numero} - ${inviato ? 'INVIATO' : 'BOZZA'}</h3>
+            ${inviato ? `<p>Documento inviato il ${data(ultima.inviataIl)}: non si puo' piu' modificare.<br>
+                Impronta SHA-256: <code style="word-break:break-all">${ultima.sha256}</code><br>
+                <button onclick="verifica(${d.id})">Verifica integrita'</button> <span id="esitoVerifica"></span></p>`
+              : '<p>I campi con * sono obbligatori per l\'invio. Ogni salvataggio crea una nuova versione.</p>'}
+            ${d.campi.map(c => campoModulo(c, d.contenuto[c.nome], inviato)).join('')}
+            ${inviato ? '' : `
+                <button onclick="salvaDocumento(${d.id})">Salva nuova versione</button>
+                ${d.erroriPerInvio.length
+                    ? `<p class="errore">Per inviare mancano ancora:\n- ${d.erroriPerInvio.map(testo).join('\n- ')}</p>`
+                    : `<p class="no">Il documento e' completo.</p>
+                       <button onclick="inviaDocumento(${d.id})">Invia al CSIRT Italia</button>`}`}
+            <p id="erroreDocumento" class="errore"></p>
+            <p>Esporta: <a href="/api/documenti/${d.id}/export.json" target="_blank">JSON</a> -
+               <a href="/api/documenti/${d.id}/export.pdf" target="_blank">PDF</a></p>
+            <details><summary>Versioni (${d.versioni.length})</summary><table>
+                <tr><th>N.</th><th>Creata</th><th>Inviata</th></tr>
+                ${d.versioni.map(v => `<tr><td>${v.numero}</td><td>${data(v.creataIl)}</td><td>${data(v.inviataIl)}</td></tr>`).join('')}
+            </table></details>
+            </section>`;
+        $('documento').scrollIntoView({behavior: 'smooth'});
     }
 
     async function salvaDocumento(id) {
         try {
-            const contenuto = JSON.parse($('contenuto').value);
-            await chiama('/api/documenti/' + id, {
-                method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(contenuto)});
             const d = await chiama('/api/documenti/' + id);
+            await chiama('/api/documenti/' + id, {
+                method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(leggiModulo(d))});
             await mostra(d.incidenteId);
             await apriDocumento(id);
         } catch (e) {
-            $('erroreDocumento').textContent = e instanceof SyntaxError ? 'JSON non valido: ' + e.message : e.message;
+            $('erroreDocumento').textContent = e.message;
+        }
+    }
+
+    async function inviaDocumento(id) {
+        try {
+            const d = await chiama('/api/documenti/' + id + '/invio', {method: 'POST'});
+            await caricaElenco();
+            await mostra(d.incidenteId);
+            await apriDocumento(id);
+        } catch (e) {
+            $('erroreDocumento').textContent = e.message;
+        }
+    }
+
+    async function verifica(id) {
+        const v = await chiama('/api/documenti/' + id + '/verifica');
+        $('esitoVerifica').innerHTML = v.integro
+            ? '<span class="no">Integro: l\'impronta ricalcolata coincide.</span>'
+            : '<span class="scaduto">ATTENZIONE: il contenuto non corrisponde all\'impronta!</span>';
+    }
+
+    async function riclassifica(id) {
+        try {
+            const fattispecie = [...document.querySelectorAll('.nuovaIs:checked')].map(c => c.value);
+            await chiama('/api/incidenti/' + id + '/riclassificazione', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({fattispecie, motivo: $('motivoRiclassifica').value})});
+            await mostra(id);
+        } catch (e) {
+            $('erroreRiclassifica').textContent = e.message;
         }
     }
 
