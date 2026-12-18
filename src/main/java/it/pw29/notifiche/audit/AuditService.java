@@ -1,5 +1,7 @@
 package it.pw29.notifiche.audit;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -10,8 +12,8 @@ import java.util.List;
 @Service
 public class AuditService {
 
-    /** Finche' non c'e' il login, le operazioni risultano fatte da questo utente. */
-    public static final String UTENTE_PREDEFINITO = "operatore";
+    /** Nome usato quando l'operazione non viene da un utente collegato (es. un test o un processo interno). */
+    public static final String SISTEMA = "sistema";
 
     private final AuditRepository registro;
     private final Clock orologio;
@@ -22,8 +24,13 @@ public class AuditService {
     }
 
     public void registra(String azione, Long incidenteId, Long documentoId, String dettagli) {
-        registro.save(new VoceAudit(LocalDateTime.now(orologio), UTENTE_PREDEFINITO, azione,
+        registro.save(new VoceAudit(LocalDateTime.now(orologio), utenteCollegato(), azione,
                 incidenteId, documentoId, dettagli));
+    }
+
+    private static String utenteCollegato() {
+        Authentication a = SecurityContextHolder.getContext().getAuthentication();
+        return a != null && a.isAuthenticated() ? a.getName() : SISTEMA;
     }
 
     public List<VoceAudit> perIncidente(Long incidenteId) {

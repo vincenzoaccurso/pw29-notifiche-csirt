@@ -29,9 +29,19 @@ mvnw.cmd spring-boot:run
 
 Poi apri:
 
-- http://localhost:8080 – interfaccia web
+- http://localhost:8080/incidenti.html – fascicoli degli incidenti
 - http://localhost:8080/api/info – endpoint REST di prova
-- http://localhost:8080/h2-console – console del database (JDBC URL `jdbc:h2:mem:notifiche`, utente `sa`, password vuota)
+- http://localhost:8080/h2-console – console del database, solo per `admin` (JDBC URL `jdbc:h2:mem:notifiche`, utente `sa`, password vuota)
+
+### Utenti di prova
+
+Valgono solo in sviluppo; in produzione si cambiano con le variabili `PW_OPERATORE`, `PW_REFERENTE`, `PW_ADMIN`.
+
+| Utente | Password | Ruolo | Cosa può fare |
+| --- | --- | --- | --- |
+| `operatore` | `operatore` | OPERATORE | apre incidenti, compila le bozze |
+| `referente` | `referente` | OPERATORE + REFERENTE | in più invia i documenti e riclassifica |
+| `admin` | `admin` | ADMIN | console del database; non invia notifiche |
 
 Da IntelliJ: apri la cartella del progetto, attendi l'import di Maven e avvia
 `NotificheCsirtApplication` con il tasto ▶ accanto al metodo `main`.
@@ -45,6 +55,7 @@ Da IntelliJ: apri la cartella del progetto, attendi l'import di Maven e avvia
 - [Modello dei dati (bozza)](docs/modello-dati.md)
 - [Architettura](docs/architettura.md)
 - [Registro delle decisioni](docs/decisioni.md)
+- [Matrice dei campi per adempimento](docs/matrice-campi.md) (generata dal codice)
 
 ## Test
 

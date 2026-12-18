@@ -3,6 +3,7 @@ package it.pw29.notifiche;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -13,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Verifica che l'applicazione parta e che l'endpoint di prova risponda. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "OPERATORE")
 class NotificheCsirtApplicationTests {
 
     @Autowired

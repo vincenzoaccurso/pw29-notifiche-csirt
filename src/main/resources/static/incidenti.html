@@ -25,7 +25,7 @@
 </head>
 <body>
 <h1>Fascicoli degli incidenti</h1>
-<p>Comune di Mediolano. <a href="/">Home</a></p>
+<p>Comune di Mediolano. <a href="/">Home</a> - Collegato come <b id="utente"></b> <button onclick="esci()">Esci</button></p>
 
 <!-- 1. Modulo per registrare un nuovo evento -->
 <section>
@@ -82,11 +82,31 @@
         return `mancano ${Math.floor(minuti / 60)} h ${minuti % 60} min`;
     }
 
-    async function chiama(url, opzioni) {
+    // Legge il codice anti-falsificazione (CSRF) che il server mette in un cookie
+    function codiceCsrf() {
+        const c = document.cookie.split('; ').find(x => x.startsWith('XSRF-TOKEN='));
+        return c ? decodeURIComponent(c.split('=')[1]) : '';
+    }
+
+    async function chiama(url, opzioni = {}) {
+        // Per le modifiche (POST, PUT) si rimanda al server il codice CSRF
+        if (opzioni.method && opzioni.method !== 'GET') {
+            opzioni.headers = {...(opzioni.headers || {}), 'X-XSRF-TOKEN': codiceCsrf()};
+        }
         const r = await fetch(url, opzioni);
+        if (r.status === 401) { location.href = '/login'; return; }
+        if (r.status === 403) throw new Error('Operazione non permessa al tuo ruolo');
         const corpo = await r.json();
         if (!r.ok) throw new Error(corpo.errore + (corpo.dettagli ? ':\n- ' + corpo.dettagli.join('\n- ') : ''));
         return corpo;
+    }
+
+    let utente = {nome: '', ruoli: []};
+    const eReferente = () => utente.ruoli.includes('REFERENTE');
+
+    async function esci() {
+        await fetch('/logout', {method: 'POST', headers: {'X-XSRF-TOKEN': codiceCsrf()}});
+        location.href = '/login?logout';
     }
 
     // Disegna i campi delle misure per il servizio scelto
@@ -135,7 +155,7 @@
                     ${d.inRitardo ? '<br><span class="scaduto">IN RITARDO</span>' : ''}</td>
                 <td>${d.versioni}</td><td><button onclick="apriDocumento(${d.id})">Apri</button></td></tr>`).join('');
         const notifica = f.documenti.find(d => d.tipo === 'NOTIFICA');
-        const puoRiclassificare = notifica && notifica.stato === 'INVIATO' && f.stato !== 'CHIUSO';
+        const puoRiclassificare = eReferente() && notifica && notifica.stato === 'INVIATO' && f.stato !== 'CHIUSO';
         const registro = await chiama('/api/incidenti/' + id + '/audit');
         $('fascicolo').hidden = false;
         $('fascicolo').innerHTML = `
@@ -230,7 +250,8 @@
                 ${d.erroriPerInvio.length
                     ? `<p class="errore">Per inviare mancano ancora:\n- ${d.erroriPerInvio.map(testo).join('\n- ')}</p>`
                     : `<p class="no">Il documento e' completo.</p>
-                       <button onclick="inviaDocumento(${d.id})">Invia al CSIRT Italia</button>`}`}
+                       ${eReferente() ? `<button onclick="inviaDocumento(${d.id})">Invia al CSIRT Italia</button>`
+                                      : '<p>Solo il Referente CSIRT puo\' inviarlo.</p>'}`}`}
             <p id="erroreDocumento" class="errore"></p>
             <p>Esporta: <a href="/api/documenti/${d.id}/export.json" target="_blank">JSON</a> -
                <a href="/api/documenti/${d.id}/export.pdf" target="_blank">PDF</a></p>
@@ -308,7 +329,10 @@
         }
     });
 
-    caricaServizi().then(caricaElenco).catch(e => $('erroreModulo').textContent = 'Errore di caricamento: ' + e.message);
+    chiama('/api/utente').then(u => {
+        utente = u;
+        $('utente').textContent = u.nome + ' (' + u.ruoli.join(', ') + ')';
+    }).then(caricaServizi).then(caricaElenco).catch(e => $('erroreModulo').textContent = 'Errore di caricamento: ' + e.message);
 </script>
 </body>
 </html>

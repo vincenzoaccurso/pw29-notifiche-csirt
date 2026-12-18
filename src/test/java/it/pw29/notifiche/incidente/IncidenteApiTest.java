@@ -3,11 +3,13 @@ package it.pw29.notifiche.incidente;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -16,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Prova le API come le usa la pagina web: richieste HTTP vere, risposte JSON. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "OPERATORE")
 @Transactional
 class IncidenteApiTest {
 
@@ -24,7 +27,7 @@ class IncidenteApiTest {
 
     @Test
     void aperturaDiUnIncidenteSopraSoglia() throws Exception {
-        mvc.perform(post("/api/incidenti").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/incidenti").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                         {"servizio":"S1","titolo":"Telecamere offline","descrizione":"Nessuna immagine",
                          "dataEvidenza":"2026-12-10T09:00:00","misure":{"fermo_min":31}}"""))
                 .andExpect(status().isCreated())
@@ -35,7 +38,7 @@ class IncidenteApiTest {
 
     @Test
     void campiObbligatoriMancantiDannoErrore400() throws Exception {
-        mvc.perform(post("/api/incidenti").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/incidenti").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                         {"servizio":"S1","descrizione":"Nessuna immagine"}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errore").value("Dati non validi"));
@@ -43,7 +46,7 @@ class IncidenteApiTest {
 
     @Test
     void servizioInesistenteDaErrore400() throws Exception {
-        mvc.perform(post("/api/incidenti").contentType(MediaType.APPLICATION_JSON).content("""
+        mvc.perform(post("/api/incidenti").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
                         {"servizio":"S9","titolo":"x","descrizione":"y","dataEvidenza":"2026-12-10T09:00:00"}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errore").value("Servizio sconosciuto: S9"));
