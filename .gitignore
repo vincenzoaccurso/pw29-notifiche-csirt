@@ -4,4 +4,4 @@ target/
 .vscode/
 .DS_Store
 *.log
-evidenze/
+/evidenze/
